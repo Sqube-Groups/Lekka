@@ -1,0 +1,17 @@
+<!-- No permissions at all: without the internet permission the app itself can't send anything. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="Lekka" android:icon="@mipmap/icon" android:theme="@style/App"
+        android:allowBackup="true" android:dataExtractionRules="@xml/backup" android:fullBackupContent="@xml/backup_old"
+        android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="true" android:supportsRtl="false">
+        <activity android:name=".MainActivity" android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Hands the slip or register the user shares to the app they choose, and nothing else. -->
+        <provider android:name=".Shared" android:authorities="${applicationId}.shared"
+            android:exported="false" android:grantUriPermissions="true" />
+    </application>
+</manifest>

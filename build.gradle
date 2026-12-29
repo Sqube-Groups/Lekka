@@ -1,0 +1,71 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+}
+
+// Signing files stay outside the project: lekka.p12 and password. See play-store/SIGNING_GUIDE.md.
+def keys = new File(System.getenv('LEKKA_KEYS') ?: "${System.getProperty('user.home')}/.android/lekka-signing")
+def read = { String name -> providers.fileContents(layout.projectDirectory.file(new File(keys, name).path)).asText.map { it.trim() } }
+
+android {
+    namespace 'com.sqube.lekka'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.sqube.lekka'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
+        }
+        test.java.srcDirs = ['test']
+    }
+
+    signingConfigs {
+        release {
+            if (read('password').present) {
+                storeFile new File(keys, 'lekka.p12')
+                storePassword read('password').get()
+                keyAlias 'lekka'
+                keyPassword read('password').get()
+            }
+        }
+    }
+
+    buildTypes {
+        debug { applicationIdSuffix '.dev' } // sits next to the real app
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig read('password').present ? signingConfigs.release : null
+        }
+    }
+
+    bundle { language { enableSplit false } } // the language is chosen inside the app
+    androidResources { noCompress 'ttf' }
+    buildFeatures { buildConfig true }
+    testOptions.unitTests.returnDefaultValues = true
+    dependenciesInfo.includeInApk = false
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
